@@ -1,0 +1,44 @@
+name: "coding-agent checks"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/codecrafters/coding-agent/**"
+      - ".github/workflows/coding-agent.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/codecrafters/coding-agent/**"
+      - ".github/workflows/coding-agent.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: src/codecrafters/coding-agent
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # The e2e tests call OpenRouter and need an API key, so they only run locally.
+      - name: Test
+        run: cargo test --locked -- --skip e2e_
