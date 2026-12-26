@@ -47,7 +47,7 @@ pub async fn run_agent_loop(
             .await?;
 
         let message = &response.choices[0].message;
-        messages.push(serde_json::to_value(&message)?);
+        messages.push(serde_json::to_value(message)?);
 
         if let Some(tool_calls) = &message.tool_calls {
             for call in tool_calls {
